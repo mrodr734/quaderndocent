@@ -173,16 +173,19 @@
       transition: all 0.2s ease;
     }
 
-   .nav-btn:hover {
+  .nav-btn:hover {
+      background-color: var(--input-bg);
       color: var(--accent-green);
+      transform: none;
     }
 
     .nav-btn.active,
     .nav-btn.active:hover,
     .nav-btn.active:focus {
-      background-color: var(--accent-green);
+      background-color: var(--accent-green) !important;
       color: #ffffff !important;
       box-shadow: 0 2px 8px rgba(45, 106, 79, 0.2);
+      transform: none;
     }
 
     .layout {
@@ -3359,16 +3362,6 @@ function getDefaultTrimestre() {
     document.getElementById("donationPromptModal").style.display = "none";
   }
 
-  // Inicialització en carregar la pàgina
-  document.addEventListener("DOMContentLoaded", function() {
-    setAutomaticTrimester();
-
-    if (!localStorage.getItem("hideWelcomeModal")) {
-      document.getElementById("welcomeModal").style.display = "flex";
-    }
-
-    checkSeasonalDonationPrompt();
-  });
 </script>
 
 <!-- Modal de Benvinguda, Privacitat i Donacions -->
