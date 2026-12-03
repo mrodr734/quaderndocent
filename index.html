@@ -1413,30 +1413,35 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 function checkSeasonalDonationPrompt() {
-  const today = new Date();
-  const currentMonth = today.getMonth(); // 11 = Desembre, 2 = Març, 5 = Juny
-  const currentYear = today.getFullYear();
+    const today = new Date();
+    const currentMonth = today.getMonth(); // 11 = Desembre, 2 = Març, 5 = Juny
+    const currentYear = today.getFullYear();
 
-  // Només actuar al desembre (11), març (2) i juny (5)
-  const targetMonths = [11, 2, 5];
-  if (!targetMonths.includes(currentMonth)) {
-    return;
+    // Només actuar al desembre (11), març (2) i juny (5)
+    if (![11, 2, 5].includes(currentMonth)) return;
+
+    // Si l'usuari ha demanat no veure-ho mai més, sortir
+    if (localStorage.getItem("neverShowDonationPrompt") === "true") return;
+
+    // Comprovar si és el primer cop que accedeix (encara no ha tancat mai la modal de benvinguda)
+    if (!localStorage.getItem("hideWelcomeModal")) return;
+
+    // Comprovar si ja ho ha vist aquest mes concret
+    const lastShownKey = `donationPrompt_${currentYear}_${currentMonth}`;
+    if (localStorage.getItem(lastShownKey)) return;
+
+    // Esperem 3 minuts (180.000 ms)
+    setTimeout(() => {
+      // Comprovar que no hi hagi cap altra modal oberta en aquell moment per evitar solapaments
+      const welcomeOpen = document.getElementById("welcomeModal")?.style.display === "flex";
+      const anyOverlayOpen = Array.from(document.querySelectorAll(".modal-overlay"))
+        .some(el => el.style.display === "flex");
+
+      if (!welcomeOpen && !anyOverlayOpen) {
+        document.getElementById("donationPromptModal").style.display = "flex";
+      }
+    }, 180000); // Pots canviar 180000 (3 min) per 120000 (2 min) o 300000 (5 min)
   }
-
-  // Comprovar si l'usuari ha demanat no veure-ho mai més
-  if (localStorage.getItem("neverShowDonationPrompt") === "true") {
-    return;
-  }
-
-  // Comprovar si ja ho ha vist aquest mes concret
-  const lastShownKey = `donationPrompt_${currentYear}_${currentMonth}`;
-  if (localStorage.getItem(lastShownKey)) {
-    return;
-  }
-
-  // Si passa totes les opcions, mostrem la modal
-  document.getElementById("donationPromptModal").style.display = "flex";
-}
 
 function closeDonationPromptModal() {
   const today = new Date();
