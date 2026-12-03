@@ -3332,41 +3332,6 @@ function getDefaultTrimestre() {
     const text = document.getElementById('reportText').innerText;
     navigator.clipboard.writeText(text).then(() => { alert("Informe copiat al porta-retalls!"); });
   }
-  
-  // Control Modal de Benvinguda
-  function closeWelcomeModal() {
-    if (document.getElementById("dontShowWelcome").checked) {
-      localStorage.setItem("hideWelcomeModal", "true");
-    }
-    document.getElementById("welcomeModal").style.display = "none";
-  }
-
-  // Control Modal Puntual de Suggeriments i Donació (Desembre, Març, Juny)
-  function checkSeasonalDonationPrompt() {
-    const today = new Date();
-    const currentMonth = today.getMonth(); // 11 = Desembre, 2 = Març, 5 = Juny
-    const currentYear = today.getFullYear();
-
-    if (![11, 2, 5].includes(currentMonth)) return;
-    if (localStorage.getItem("neverShowDonationPrompt") === "true") return;
-
-    const lastShownKey = `donationPrompt_${currentYear}_${currentMonth}`;
-    if (localStorage.getItem(lastShownKey)) return;
-
-    document.getElementById("donationPromptModal").style.display = "flex";
-  }
-
-  function closeDonationPromptModal() {
-    const today = new Date();
-    const lastShownKey = `donationPrompt_${today.getFullYear()}_${today.getMonth()}`;
-    localStorage.setItem(lastShownKey, "true");
-
-    if (document.getElementById("dontShowDonationAgain").checked) {
-      localStorage.setItem("neverShowDonationPrompt", "true");
-    }
-    document.getElementById("donationPromptModal").style.display = "none";
-  }
-
 </script>
 
 <!-- Modal de Benvinguda, Privacitat i Donacions -->
