@@ -455,9 +455,10 @@
       line-height: 1.7;
     }
 
-    .privacy-notice, .storage-warning, .usage-disclaimer {
+   .privacy-notice, .storage-warning, .usage-disclaimer {
+      position: relative;
       background-color: var(--card-bg);
-      padding: 12px 18px;
+      padding: 12px 36px 12px 18px;
       font-size: 13px;
       color: var(--text);
       margin-bottom: 10px;
@@ -469,6 +470,29 @@
     .privacy-notice { border-left: 4px solid var(--accent-green); }
     .storage-warning { border-left: 4px solid #f59e0b; }
     .usage-disclaimer { border-left: 4px solid var(--primary-orange); }
+
+    .notice-close-btn {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      background: transparent !important;
+      color: var(--text-muted) !important;
+      border: none;
+      padding: 4px 8px;
+      font-size: 14px;
+      line-height: 1;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.65;
+    }
+
+    .notice-close-btn:hover {
+      opacity: 1;
+      background-color: var(--input-bg) !important;
+      color: var(--text) !important;
+      transform: translateY(-50%);
+    }
 
     .task-chip {
       display: inline-flex;
@@ -776,16 +800,19 @@
     <button type="button" id="tabSchoolBtn" class="nav-btn" onclick="switchMainTab('school')">🏫 Reunions i acords</button>
   </div>
 
-  <div class="privacy-notice">
+ <div id="noticePrivacy" class="privacy-notice">
     🔒 <strong>Privacitat protegida:</strong> L'aplicació anonimitza les dades abans d'enviar-les a la IA. Les <strong>anotacions internes</strong> queden excloses dels informes.
+    <button type="button" class="notice-close-btn" onclick="dismissNotice('noticePrivacy')" title="Tancar avís">✕</button>
   </div>
 
-  <div class="storage-warning">
+  <div id="noticeStorage" class="storage-warning">
     ⚠️ <strong>Atenció sobre les dades:</strong> Totes les dades s'emmagatzemen al teu navegador. Eliminar l'historial o la memòria pot fer que perdis la informació desada. Recorda exportar una còpia de seguretat periòdicament per no perdre cap dada.
+    <button type="button" class="notice-close-btn" onclick="dismissNotice('noticeStorage')" title="Tancar avís">✕</button>
   </div>
 
-  <div class="usage-disclaimer">
+  <div id="noticeDisclaimer" class="usage-disclaimer">
     ℹ️ Aquest full de seguiment s'ha dissenyat per facilitar la tasca docent. Utilitza'l sota la teva responsabilitat i fes-ne un bon ús.
+    <button type="button" class="notice-close-btn" onclick="dismissNotice('noticeDisclaimer')" title="Tancar avís">✕</button>
   </div>
 
   <!-- SECCIÓ 1: SEGUIMENT DE L'ALUMNAT -->
@@ -1509,6 +1536,21 @@ function closeWelcomeModal() {
     document.getElementById('themeToggleBtn').innerText = isDark ? '☀️ Mode clar' : '🌙 Mode fosc';
   }
 
+  function dismissNotice(noticeId) {
+    const el = document.getElementById(noticeId);
+    if (el) el.style.display = 'none';
+    localStorage.setItem('hidden_' + noticeId, 'true');
+  }
+
+  function initDismissedNotices() {
+    ['noticePrivacy', 'noticeStorage', 'noticeDisclaimer'].forEach(id => {
+      if (localStorage.getItem('hidden_' + id) === 'true') {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      }
+    });
+  }
+
   function getAreaColorObj(areaName) {
     if (!areaName) return { bg: '#e2e8f0', text: '#475569' };
     const nameLower = areaName.toLowerCase().trim();
@@ -1592,6 +1634,7 @@ function getDefaultTrimestre() {
     document.getElementById('logbookDate').value = todayStr;
     
     applyDefaultTrimestres();
+    initDismissedNotices();
     renderGroups();
     renderSchoolMeetings();
     initLogbookSelects();
