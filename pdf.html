@@ -375,7 +375,18 @@
     });
   }
 
-  // Busca el títol específic de la prova (ex. "afinació ukelele") abans de recórrer a la categoria general
+  // Comprova si una cadena de text és un codi intern (ex. "act_17392...", "bt_9a8f...") i no un títol humà
+  function isInternalCode(str) {
+    if (typeof str !== 'string') return true;
+    const trimmed = str.trim();
+    if (!trimmed) return true;
+    // Detecta prefixos d'ID habituals o cadenes sense espais amb guions baixos i números llargs
+    if (/^(act_|bt_|test_|grade_|id_|uid_|item_)/i.test(trimmed)) return true;
+    if (/^[a-z0-9_-]{12,}$/i.test(trimmed) && /\d/.test(trimmed) && !/\s/.test(trimmed)) return true;
+    return false;
+  }
+
+  // Busca el títol específic de la prova (ex. "afinació ukelele") evitant els IDs interns
   function getGradeLabel(g) {
     if (!g || typeof g !== 'object') return 'Prova';
 
@@ -386,20 +397,12 @@
     ];
 
     for (const key of priorityKeys) {
-      if (typeof g[key] === 'string' && g[key].trim() !== '') {
+      if (typeof g[key] === 'string' && !isInternalCode(g[key])) {
         return g[key].trim();
       }
     }
 
-    // Si el camp té algun altre nom personalitzat al JSON que no sigui una clau interna
-    const excludedKeys = new Set(['area', 'trimestre', 'category', 'val', 'id', 'date', 'type', 'studentId', 'groupId']);
-    for (const [k, v] of Object.entries(g)) {
-      if (!excludedKeys.has(k) && typeof v === 'string' && v.trim() !== '') {
-        return v.trim();
-      }
-    }
-
-    // Només si no s'ha escrit cap títol específic, es mostra la categoria de ponderació
+    // Si no hi ha títol específic, es mostra la categoria de ponderació (ex. "Proves escrites")
     if (typeof g.category === 'string' && g.category.trim() !== '') {
       return g.category.trim();
     }
