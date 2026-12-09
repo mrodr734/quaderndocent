@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eina de Traspàs i Exportació - Quadern Docent</title>
+  <title>Eina de traspàs i exportació | Quadern docent</title>
   <!-- Carrega de la font Plus Jakarta Sans des de Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -302,19 +302,19 @@
 
       <div class="options-grid">
         <label class="option-item">
-          <input type="checkbox" id="optGrades" checked onchange="renderPreview()"> 📊 Incloure Marcador i Notes
+          <input type="checkbox" id="optGrades" checked onchange="renderPreview()"> 📊 Incloure notes
         </label>
         <label class="option-item">
-          <input type="checkbox" id="optTasks" checked onchange="renderPreview()"> 📋 Incloure Control de Tasques
+          <input type="checkbox" id="optTasks" checked onchange="renderPreview()"> 📋 Incloure seguiment de tasques
         </label>
         <label class="option-item">
-          <input type="checkbox" id="optObs" checked onchange="renderPreview()"> ✍️ Incloure Observacions Pedagògiques
+          <input type="checkbox" id="optObs" checked onchange="renderPreview()"> ✏️ Incloure observacions pedagògiques
         </label>
         <label class="option-item">
-          <input type="checkbox" id="optIncludeInternal" onchange="renderPreview()"> 🔒 Incloure Anotacions Internes
+          <input type="checkbox" id="optIncludeInternal" onchange="renderPreview()"> 🔒 Incloure anotacions internes
         </label>
         <label class="option-item">
-          <input type="checkbox" id="optSchoolMeetings" checked onchange="renderPreview()"> 🏫 Incloure Reunions de Centre
+          <input type="checkbox" id="optSchoolMeetings" checked onchange="renderPreview()"> 🏫 Incloure Reunions de centre
         </label>
       </div>
 
@@ -408,7 +408,7 @@
 
     let html = `
       <div class="print-header">
-        <h2 style="margin:0; color:#1b4332;">🏫 Informe i Dossier de Traspàs Docent</h2>
+        <h2 style="margin:0; color:#1b4332;">🏫 Informe de traspàs docent</h2>
         <h3 style="margin:4px 0 0 0; color:#4a5568;">Grup: ${group.name}</h3>
         <p style="font-size:12px; color:#666; margin:4px 0 0 0;">Generat el: ${new Date().toLocaleDateString('ca-ES')} | Àrees: ${group.areas.join(', ')}</p>
       </div>
