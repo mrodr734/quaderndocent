@@ -375,17 +375,35 @@
     });
   }
 
-  // Prioritza l'etiqueta "Nom/títol (opcional)" introduïda al quadern docent
+  // Busca el títol específic de la prova (ex. "afinació ukelele") abans de recórrer a la categoria general
   function getGradeLabel(g) {
-    const possibleTitleFields = [g.title, g.name, g.label, g.testName, g.description, g.concept];
-    for (const field of possibleTitleFields) {
-      if (typeof field === 'string' && field.trim() !== '') {
-        return field.trim();
+    if (!g || typeof g !== 'object') return 'Prova';
+
+    const priorityKeys = [
+      'testName', 'title', 'name', 'label', 'itemName',
+      'activityName', 'activity', 'examName', 'prova',
+      'titol', 'nom', 'description', 'concept', 'noteTitle'
+    ];
+
+    for (const key of priorityKeys) {
+      if (typeof g[key] === 'string' && g[key].trim() !== '') {
+        return g[key].trim();
       }
     }
+
+    // Si el camp té algun altre nom personalitzat al JSON que no sigui una clau interna
+    const excludedKeys = new Set(['area', 'trimestre', 'category', 'val', 'id', 'date', 'type', 'studentId', 'groupId']);
+    for (const [k, v] of Object.entries(g)) {
+      if (!excludedKeys.has(k) && typeof v === 'string' && v.trim() !== '') {
+        return v.trim();
+      }
+    }
+
+    // Només si no s'ha escrit cap títol específic, es mostra la categoria de ponderació
     if (typeof g.category === 'string' && g.category.trim() !== '') {
       return g.category.trim();
     }
+
     return 'Prova';
   }
 
@@ -435,20 +453,21 @@
             <td><strong>${idx + 1}</strong></td>
             <td class="col-left"><strong>${s.name}</strong></td>
             ${group.areas.map(a => {
-              const areaGrades = (s.grades || []).filter(g => g.area === a);
+              const areaGrades = (s.grades || []).filter(g => g.area === a && g.val !== null && g.val !== '');
 
               if (areaGrades.length === 0) {
                 return `<td style="color:#999;">-</td>`;
               }
 
-              // Llista de notes parcials amb el Nom/títol (opcional)
+              // Llista de notes parcials amb l'etiqueta específica de l'ítem (ex: "afinació ukelele: 8.5")
               const partialsHtml = areaGrades.map(g => {
                 const label = getGradeLabel(g);
                 const trimInfo = g.trimestre ? ` (${g.trimestre})` : '';
-                return `<span class="partial-badge" title="${label}${trimInfo}">${label}: <strong>${g.val}</strong></span>`;
+                const catInfo = g.category && g.category !== label ? ` — ${g.category}` : '';
+                return `<span class="partial-badge" title="${label}${trimInfo}${catInfo}">${label}: <strong>${g.val}</strong></span>`;
               }).join('');
 
-              // Mitjanes diferenciades per cada trimestre present a l'àrea (en lloc de FINAL)
+              // Mitjanes diferenciades per cada trimestre present a l'àrea
               const trimestersOrder = ['1r Trimestre', '2n Trimestre', '3r Trimestre'];
               const presentTrimesters = [...new Set(areaGrades.map(g => g.trimestre).filter(Boolean))]
                 .sort((t1, t2) => {
@@ -566,7 +585,11 @@
     ];
 
     const weights = (group.areaWeights && group.areaWeights[areaName]) ? group.areaWeights[areaName] : DEFAULT_CAT;
-    const filteredGrades = student.grades.filter(g => g.area === areaName && (trimestreName === 'FINAL' || g.trimestre === trimestreName));
+    const filteredGrades = student.grades.filter(g => 
+      g.area === areaName && 
+      g.val !== null && g.val !== '' && 
+      (trimestreName === 'FINAL' || g.trimestre === trimestreName)
+    );
     if (filteredGrades.length === 0) return null;
 
     let totalWeightedScore = 0;
@@ -575,7 +598,7 @@
     weights.forEach(w => {
       const catGrades = filteredGrades.filter(g => g.category === w.name || (!g.category && w.name === DEFAULT_CAT[0].name));
       if (catGrades.length > 0) {
-        const catAvg = catGrades.reduce((acc, curr) => acc + curr.val, 0) / catGrades.length;
+        const catAvg = catGrades.reduce((acc, curr) => acc + parseFloat(curr.val), 0) / catGrades.length;
         totalWeightedScore += catAvg * (w.weight / 100);
         totalWeightApplied += (w.weight / 100);
       }
@@ -618,7 +641,7 @@
 
       // Parcials amb etiqueta Nom/títol i Mitjanes per trimestre
       group.areas.forEach(a => {
-        const areaGrades = (s.grades || []).filter(g => g.area === a);
+        const areaGrades = (s.grades || []).filter(g => g.area === a && g.val !== null && g.val !== '');
         const partialsStr = areaGrades.length > 0
           ? areaGrades.map(g => `${getGradeLabel(g)}: ${g.val}`).join(" | ")
           : "-";
@@ -649,8 +672,10 @@
         });
       }
 
-      // Observacions
+      // Observacions (respectant si s'inclouen o no les internes)
+      const incInternal = document.getElementById('optIncludeInternal').checked;
       const obsText = (s.observations || [])
+        .filter(o => incInternal || !o.isInternal)
         .map(o => `[${o.trimestre} - ${o.area}]: ${o.text}`)
         .join(" | ")
         .replace(/"/g, '""');
