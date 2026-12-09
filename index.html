@@ -869,9 +869,12 @@
           </div>
 
           <div style="background: var(--input-bg); border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong style="font-size: 13px; color: var(--accent-green);">📋 Tasques de grup</strong>
-              <button type="button" onclick="openAddTaskModal()" style="font-size: 11px; padding: 4px 8px;" class="btn-green">+ Nova tasca</button>
+           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+              <strong style="font-size: 13px; color: var(--accent-green);">📋 Gestió de grup</strong>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" onclick="openGroupObsModal()" style="font-size: 11px; padding: 4px 8px;" title="Afegir una observació a diversos alumnes alhora">⭕ Observació grupal</button>
+                <button type="button" onclick="openAddTaskModal()" style="font-size: 11px; padding: 4px 8px;" class="btn-green">+ Nova tasca</button>
+              </div>
             </div>
             <div id="groupTasksList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
           </div>
@@ -1329,7 +1332,49 @@
     </div>
   </div>
 </div>
+<div id="groupObsModal" class="modal-overlay" style="display:none;">
+  <div class="modal-content">
+    <h4 style="margin-top:0; margin-bottom:12px;">✍️ Nova observació per al grup</h4>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+      <div>
+        <label style="font-size:12px; font-weight:600;">Àrea / Matèria:</label>
+        <select id="groupObsArea"></select>
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:600;">Trimestre:</label>
+        <select id="groupObsTrimestre">
+          <option value="1r Trimestre">1r Trimestre</option>
+          <option value="2n Trimestre">2n Trimestre</option>
+          <option value="3r Trimestre">3r Trimestre</option>
+        </select>
+      </div>
+    </div>
 
+    <label style="font-size:12px; font-weight:600;">Text de l'observació:</label>
+    <textarea id="groupObsText" rows="3" placeholder="Escriu l'observació que s'afegirà als alumnes seleccionats..."></textarea>
+
+    <label style="font-size: 12px; color: var(--text); opacity:0.85; display: flex; align-items: center; gap: 6px; cursor: pointer; margin-bottom: 12px;">
+      <input type="checkbox" id="groupObsIsInternal" style="width:auto; margin:0;"> 🔒 <em>Anotació interna (no incloure als informes)</em>
+    </label>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <label style="font-size:12px; font-weight:600;">Aplicar als alumnes:</label>
+      <div style="display:flex; gap:6px;">
+        <button type="button" onclick="selectAllGroupObsStudents(true)" style="padding:2px 8px; font-size:11px;">Tots</button>
+        <button type="button" onclick="selectAllGroupObsStudents(false)" style="padding:2px 8px; font-size:11px; background:var(--text-muted);">Cap</button>
+      </div>
+    </div>
+
+    <div class="modal-scroll" id="groupObsStudentList" style="overflow-y:auto; max-height:180px; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:12px;"></div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:5px;">
+      <button type="button" class="btn-secondary" onclick="closeGroupObsModal()">Cancel·lar</button>
+      <button type="button" class="btn-green" onclick="confirmAddGroupObservation()">Desar observació</button>
+    </div>
+  </div>
+</div>
+  
 <div id="addTaskModal" class="modal-overlay" style="display:none;">
   <div class="modal-content">
     <h4 style="margin-top:0; margin-bottom:12px;">Nova tasca de grup</h4>
@@ -2973,6 +3018,99 @@ function getDefaultTrimestre() {
     container.innerHTML = html || `<span style="font-size:12px; color:var(--text-muted);">Cap prova registrada per al període "${selectedTrimestre}".</span>`;
   }
 
+  function openGroupObsModal() {
+    if (selectedGroupIndex === null) return;
+    const group = db.groups[selectedGroupIndex];
+
+    if (!group.students || group.students.length === 0) {
+      alert("Cal afegir alumnes al grup primer.");
+      return;
+    }
+
+    const selectArea = document.getElementById('groupObsArea');
+    selectArea.innerHTML = '';
+    group.areas.forEach(area => {
+      const opt = document.createElement('option');
+      opt.value = area;
+      opt.innerText = area;
+      selectArea.appendChild(opt);
+    });
+
+    const defTrimestre = getDefaultTrimestre();
+    document.getElementById('groupObsTrimestre').value = (defTrimestre === 'FINAL' ? '3r Trimestre' : defTrimestre);
+
+    const modalList = document.getElementById('groupObsStudentList');
+    modalList.innerHTML = '';
+    group.students.forEach((s, idx) => {
+      const div = document.createElement('div');
+      div.style.cssText = "display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border);";
+      div.innerHTML = `
+        <input type="checkbox" class="group-obs-student-check" value="${idx}" id="chk_obs_s_${idx}" style="width:auto; margin:0;" checked>
+        <label for="chk_obs_s_${idx}" style="cursor:pointer; flex:1; font-size:13px;">${idx + 1}. ${s.name}</label>
+      `;
+      modalList.appendChild(div);
+    });
+
+    document.getElementById('groupObsText').value = '';
+    document.getElementById('groupObsIsInternal').checked = false;
+    document.getElementById('groupObsModal').style.display = 'flex';
+  }
+
+  function closeGroupObsModal() {
+    document.getElementById('groupObsModal').style.display = 'none';
+  }
+
+  function selectAllGroupObsStudents(checked) {
+    document.querySelectorAll('.group-obs-student-check').forEach(c => c.checked = checked);
+  }
+
+  function confirmAddGroupObservation() {
+    if (selectedGroupIndex === null) return;
+    const area = document.getElementById('groupObsArea').value;
+    const trimestre = document.getElementById('groupObsTrimestre').value;
+    const text = document.getElementById('groupObsText').value.trim();
+    const isInternal = document.getElementById('groupObsIsInternal').checked;
+
+    if (!text) {
+      alert("Escriu el text de l'observació.");
+      return;
+    }
+
+    const selectedIndexes = Array.from(document.querySelectorAll('.group-obs-student-check:checked'))
+      .map(c => parseInt(c.value));
+
+    if (selectedIndexes.length === 0) {
+      alert("Selecciona almenys un alumne/a.");
+      return;
+    }
+
+    const group = db.groups[selectedGroupIndex];
+    const todayStr = new Date().toLocaleDateString('ca-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+    selectedIndexes.forEach((sIdx, i) => {
+      const student = group.students[sIdx];
+      if (student) {
+        if (!student.observations) student.observations = [];
+        student.observations.unshift({
+          id: Date.now() + i + Math.random(),
+          date: todayStr,
+          area: area,
+          trimestre: trimestre,
+          text: text,
+          isInternal: isInternal
+        });
+      }
+    });
+
+    saveDb();
+    closeGroupObsModal();
+    renderGroupMatrix();
+    if (selectedStudentIndex !== null) {
+      renderObservations();
+    }
+    alert(`Observació afegida a ${selectedIndexes.length} alumnes!`);
+  }
+  
   function addObservation() {
     if (selectedGroupIndex === null || selectedStudentIndex === null) return;
     const area = document.getElementById('obsArea').value;
