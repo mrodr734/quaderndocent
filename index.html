@@ -2410,6 +2410,24 @@ function getDefaultTrimestre() {
     if (selectedStudentIndex !== null) renderTasks();
   }
 
+  function updateBulkExistingTestsList() {
+    const area = document.getElementById('bulkGradeArea').value;
+    const select = document.getElementById('bulkExistingTestsSelect');
+    if (!select) return;
+
+    select.innerHTML = '<option value="NEW">✨ Nova prova (crear des de zero)</option>';
+    const group = db.groups[selectedGroupIndex];
+    if (!group || !group.students) return;
+
+    const tests = getAllGroupTests(group, 'FINAL').filter(t => t.area === area);
+    tests.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = `${t.activityId}|||${t.category}|||${t.testTitle}|||${t.occurrenceIndex}`;
+      opt.innerText = `${t.displayTitle} [${t.category}] (${t.trimestre})`;
+      select.appendChild(opt);
+    });
+  }
+
   function onBulkAreaChange() {
     const area = document.getElementById('bulkGradeArea').value;
     const group = db.groups[selectedGroupIndex];
@@ -2441,6 +2459,12 @@ function getDefaultTrimestre() {
     const [testId, category, testTitle, occurrenceIndex] = key.split('|||');
     document.getElementById('bulkGradeCategory').value = category;
     document.getElementById('bulkGradeTitle').value = testTitle;
+    const parts = key.split('|||');
+// Si el text de l'opció té el trimestre, el sincronitzem
+const selectedOptText = document.getElementById('bulkExistingTestsSelect').selectedOptions[0]?.innerText || '';
+if (selectedOptText.includes('(1r Trimestre)')) document.getElementById('bulkGradeTrimestre').value = '1r Trimestre';
+else if (selectedOptText.includes('(2n Trimestre)')) document.getElementById('bulkGradeTrimestre').value = '2n Trimestre';
+else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bulkGradeTrimestre').value = '3r Trimestre';
     renderBulkGradeStudents(category, testTitle, testId, parseInt(occurrenceIndex));
   }
 
