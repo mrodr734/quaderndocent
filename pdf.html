@@ -169,7 +169,11 @@
       font-size: 11px;
       color: #52606d;
       margin-bottom: 4px;
-      line-height: 1.35;
+      line-height: 1.45;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
     }
 
     .partial-badge {
@@ -178,8 +182,7 @@
       color: #1b4332;
       border: 1px solid #cce3d6;
       border-radius: 4px;
-      padding: 1px 5px;
-      margin: 1px;
+      padding: 2px 6px;
       font-size: 10.5px;
     }
 
@@ -365,6 +368,14 @@
     });
   }
 
+  // Obté l'etiqueta descriptiva de la prova (nom personalitzat o categoria/instrument)
+  function getGradeLabel(g) {
+    if (g.name && g.name.trim() !== '') return g.name.trim();
+    if (g.title && g.title.trim() !== '') return g.title.trim();
+    if (g.category && g.category.trim() !== '') return g.category.trim();
+    return 'Prova';
+  }
+
   function renderPreview() {
     const container = document.getElementById('printArea');
     container.innerHTML = '';
@@ -390,16 +401,16 @@
       </div>
     `;
 
-    // 1. MATRIU DE RESUM DE LES QUALIFICACIONS (PARCIALS + FINAL D'ÀREA, SENSE ARTICLE)
+    // 1. MATRIU DE RESUM DE LES QUALIFICACIONS (PARCIALS AMB ETIQUETA + FINAL D'ÀREA)
     if (incGrades && group.students && group.students.length > 0) {
       html += `
-        <h3 style="color:#1b4332; margin-top:20px;">📊 Marcador i Qualificacions per Àrea (Parcials i Final)</h3>
+        <h3 style="color:#1b4332; margin-top:20px;">📊 Marcador i Qualificacions per Àrea</h3>
         <table class="preview-table">
           <thead>
             <tr>
               <th style="width:35px;">#</th>
               <th class="col-left" style="min-width:160px;">Alumne/a</th>
-              ${group.areas.map(a => `<th>${a}<br><span style="font-size:10px; font-weight:400; opacity:0.9;">(Parcials / Final)</span></th>`).join('')}
+              ${group.areas.map(a => `<th>${a}<br><span style="font-size:10px; font-weight:400; opacity:0.9;">(Proves / Final)</span></th>`).join('')}
             </tr>
           </thead>
           <tbody>
@@ -418,11 +429,12 @@
                 return `<td style="color:#999;">-</td>`;
               }
 
-              // Llista de notes parcials amb el trimestre o nom de prova
+              // Llista de notes parcials amb l'etiqueta de la prova (ex: Prova escrita: 8.5)
               const partialsHtml = areaGrades.map(g => {
-                const label = g.name ? `${g.name} (${g.trimestre})` : g.trimestre;
-                return `<span class="partial-badge" title="${label}">${g.trimestre}: <strong>${g.val}</strong></span>`;
-              }).join(' ');
+                const label = getGradeLabel(g);
+                const trimInfo = g.trimestre ? ` (${g.trimestre})` : '';
+                return `<span class="partial-badge" title="${label}${trimInfo}">${label}: <strong>${g.val}</strong></span>`;
+              }).join('');
 
               const finalHtml = finalScore !== null
                 ? `<div><span class="final-score-badge">Final: ${finalScore}</span></div>`
@@ -474,34 +486,26 @@
       html += `</tbody></table>`;
     }
 
-    // 3. DETALL INDIVIDUAL PER ALUMNE (OBSERVACIONS I REGISTRE DE NOTES)
-    if (group.students && group.students.length > 0) {
-      html += `<h3 style="color:#1b4332; margin-top:30px; page-break-before: always;">👤 Fitxa i Seguiment Individual de l'Alumnat</h3>`;
+    // 3. DETALL INDIVIDUAL PER ALUMNE (NOMÉS OBSERVACIONS PEDAGÒGIQUES, SENSE REPETIR NOTES)
+    if (incObs && group.students && group.students.length > 0) {
+      html += `<h3 style="color:#1b4332; margin-top:30px; page-break-before: always;">👤 Fitxa d'Observacions de l'Alumnat</h3>`;
 
       group.students.forEach((s, idx) => {
         const obsList = (s.observations || []).filter(o => incInternal || !o.isInternal);
-        const gradesList = s.grades || [];
 
         html += `
           <div class="student-card">
             <h4 style="margin:0 0 6px 0; color:#1b4332;">${idx + 1}. ${s.name}</h4>
         `;
 
-        if (incGrades && gradesList.length > 0) {
-          html += `<p style="font-size:11px; margin:4px 0;"><strong>Historial de Proves Numèriques:</strong> ` +
-            gradesList.map(g => `[${g.area} - ${g.trimestre}${g.name ? ' (' + g.name + ')' : ''}: <b>${g.val}</b>]`).join(' ') + `</p>`;
-        }
-
-        if (incObs) {
-          if (obsList.length > 0) {
-            html += `<div style="font-size:12px; margin-top:6px;"><strong>Observacions Pedagògiques:</strong><ul style="margin:4px 0; padding-left:18px;">`;
-            obsList.forEach(o => {
-              html += `<li>[${o.trimestre}] [<b>${o.area}</b>] (${o.date}): ${o.text} ${o.isInternal ? '<em>(🔒 Interna)</em>' : ''}</li>`;
-            });
-            html += `</ul></div>`;
-          } else {
-            html += `<p style="font-size:11px; color:#888; margin:4px 0;">Sense observacions registrades.</p>`;
-          }
+        if (obsList.length > 0) {
+          html += `<div style="font-size:12px; margin-top:4px;"><ul style="margin:4px 0; padding-left:18px;">`;
+          obsList.forEach(o => {
+            html += `<li>[${o.trimestre}] [<b>${o.area}</b>] (${o.date}): ${o.text} ${o.isInternal ? '<em>(🔒 Interna)</em>' : ''}</li>`;
+          });
+          html += `</ul></div>`;
+        } else {
+          html += `<p style="font-size:11px; color:#888; margin:4px 0;">Sense observacions registrades.</p>`;
         }
 
         html += `</div>`;
@@ -557,7 +561,7 @@
     return (totalWeightedScore / totalWeightApplied).toFixed(1);
   }
 
-  // EXPORTACIÓ EN FORMAT CSV / EXCEL (SENSE ARTICLE I AMB PARCIALS + FINAL)
+  // EXPORTACIÓ EN FORMAT CSV / EXCEL (AMB ETIQUETA DE LA PROVA I FINAL D'ÀREA)
   function exportToExcel() {
     if (!importedDb || importedDb.groups.length === 0) {
       alert("Carrega primer un fitxer JSON.");
@@ -571,10 +575,10 @@
 
     let csvContent = "\uFEFF"; // BOM per reconèixer accents i caràcters en català a Excel
 
-    // Capçalera Excel (sense Article, amb Parcials i Nota Final per àrea)
+    // Capçalera Excel
     const headers = ["#", "Alumne/a"];
     group.areas.forEach(a => {
-      headers.push(`Parcials: ${a}`);
+      headers.push(`Proves: ${a}`);
       headers.push(`Nota Final: ${a}`);
     });
     if (group.tasks) {
@@ -588,11 +592,11 @@
     group.students.forEach((s, idx) => {
       const row = [(idx + 1), `"${s.name}"`];
 
-      // Parcials i Notes Finals per àrea
+      // Parcials amb etiqueta i Notes Finals per àrea
       group.areas.forEach(a => {
         const areaGrades = (s.grades || []).filter(g => g.area === a);
         const partialsStr = areaGrades.length > 0
-          ? areaGrades.map(g => `${g.trimestre}${g.name ? ' (' + g.name + ')' : ''}: ${g.val}`).join(" | ")
+          ? areaGrades.map(g => `${getGradeLabel(g)}: ${g.val}`).join(" | ")
           : "-";
         const score = calculateWeightedScore(group, s, a, 'FINAL');
 
