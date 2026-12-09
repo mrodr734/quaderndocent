@@ -1781,7 +1781,15 @@ function getDefaultTrimestre() {
       { name: "AES-GCM", iv: iv }, key, enc.encode(plainText)
     );
 
-    const bufferToBase64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const bufferToBase64 = buf => {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    };
+
     return JSON.stringify({
       encrypted: true,
       version: 1,
