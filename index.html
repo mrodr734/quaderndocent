@@ -1625,8 +1625,8 @@ const DEFAULT_CATEGORIES = [
       ];
     }
 
-    // Artística, Música o Educació Física
-    if (name.includes('art') || name.includes('músic') || name.includes('music') || name.includes('plàstic')) {
+    // Música
+    if (name.includes('art') || name.includes('músic') || name.includes('music')) {
       return [
         { name: "Interpretació instrumental", weight: 25 },
         { name: "Veu", weight: 25 },
@@ -1636,7 +1636,18 @@ const DEFAULT_CATEGORIES = [
       ];
     }
 
-    // Artística, Música o Educació Física
+    // Art
+    if (name.includes('art')) {
+      return [
+        { name: "Art plàstic", weight: 45 },
+        { name: "Interpretació instrumental", weight: 15 },
+        { name: "Veu", weight: 15 },
+        { name: "Dansa i moviment", weight: 15 },
+        { name: "Expressió i creativitat", weight: 10 }
+      ];
+    }
+
+    // Educació Física
     if (name.includes('físic') || name.includes('ef')) {
       return [
         { name: "Desenvolupament motriu", weight: 25 },
