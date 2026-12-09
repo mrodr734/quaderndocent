@@ -380,29 +380,58 @@
     if (typeof str !== 'string') return true;
     const trimmed = str.trim();
     if (!trimmed) return true;
-    // Detecta prefixos d'ID habituals o cadenes sense espais amb guions baixos i números llargs
-    if (/^(act_|bt_|test_|grade_|id_|uid_|item_)/i.test(trimmed)) return true;
-    if (/^[a-z0-9_-]{12,}$/i.test(trimmed) && /\d/.test(trimmed) && !/\s/.test(trimmed)) return true;
+    if (/^(act_|bt_|bulk_|test_|grade_|id_|uid_|item_|grp_)/i.test(trimmed)) return true;
+    if (/^[a-z0-9_-]{10,}$/i.test(trimmed) && /\d/.test(trimmed) && !/\s/.test(trimmed)) return true;
     return false;
   }
 
-  // Busca el títol específic de la prova (ex. "afinació ukelele") evitant els IDs interns
-  function getGradeLabel(g) {
+  // Busca el títol específic de la prova (ex. "Afinació ukelele") tant a la nota com al grup
+  function getGradeLabel(g, group) {
     if (!g || typeof g !== 'object') return 'Prova';
 
     const priorityKeys = [
-      'testName', 'title', 'name', 'label', 'itemName',
-      'activityName', 'activity', 'examName', 'prova',
-      'titol', 'nom', 'description', 'concept', 'noteTitle'
+      'testName', 'testTitle', 'bulkTitle', 'customTitle', 'customName',
+      'title', 'name', 'label', 'itemName', 'activityName', 'activity',
+      'examName', 'prova', 'titol', 'nom', 'description', 'concept', 'noteTitle', 'note'
     ];
 
+    // 1. Comprova les claus habituals de títol dins de la mateixa nota
     for (const key of priorityKeys) {
       if (typeof g[key] === 'string' && !isInternalCode(g[key])) {
         return g[key].trim();
       }
     }
 
-    // Si no hi ha títol específic, es mostra la categoria de ponderació (ex. "Proves escrites")
+    // 2. Cerca qualsevol altra clau de text personalitzada dins la nota (ignorant metadades i IDs)
+    const ignoredKeys = new Set([
+      'area', 'trimestre', 'category', 'val', 'value', 'score', 'date', 'createdAt', 'updatedAt',
+      'id', 'batchTestId', 'activityId', 'testId', 'gradeId', 'studentId', 'groupId', 'uid', 'type'
+    ]);
+    for (const [k, v] of Object.entries(g)) {
+      if (!ignoredKeys.has(k) && !k.toLowerCase().endsWith('id') && typeof v === 'string' && !isInternalCode(v)) {
+        return v.trim();
+      }
+    }
+
+    // 3. Si el títol es desa a nivell de grup (batchTests / tests) vinculat per ID
+    const linkedId = g.batchTestId || g.testId || g.activityId;
+    if (linkedId && group) {
+      const testCollections = [group.batchTests, group.tests, group.activities, importedDb?.batchTests];
+      for (const col of testCollections) {
+        if (Array.isArray(col)) {
+          const found = col.find(t => t && (t.id === linkedId || t.batchTestId === linkedId));
+          if (found) {
+            for (const key of priorityKeys) {
+              if (typeof found[key] === 'string' && !isInternalCode(found[key])) {
+                return found[key].trim();
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 4. Només si no s'ha escrit cap títol específic, mostra l'instrument/categoria
     if (typeof g.category === 'string' && g.category.trim() !== '') {
       return g.category.trim();
     }
@@ -462,9 +491,9 @@
                 return `<td style="color:#999;">-</td>`;
               }
 
-              // Llista de notes parcials amb l'etiqueta específica de l'ítem (ex: "afinació ukelele: 8.5")
+              // Llista de notes parcials amb el Nom/Títol de la prova (ex: "Afinació ukelele: 8.5")
               const partialsHtml = areaGrades.map(g => {
-                const label = getGradeLabel(g);
+                const label = getGradeLabel(g, group);
                 const trimInfo = g.trimestre ? ` (${g.trimestre})` : '';
                 const catInfo = g.category && g.category !== label ? ` — ${g.category}` : '';
                 return `<span class="partial-badge" title="${label}${trimInfo}${catInfo}">${label}: <strong>${g.val}</strong></span>`;
@@ -646,7 +675,7 @@
       group.areas.forEach(a => {
         const areaGrades = (s.grades || []).filter(g => g.area === a && g.val !== null && g.val !== '');
         const partialsStr = areaGrades.length > 0
-          ? areaGrades.map(g => `${getGradeLabel(g)}: ${g.val}`).join(" | ")
+          ? areaGrades.map(g => `${getGradeLabel(g, group)}: ${g.val}`).join(" | ")
           : "-";
 
         const trimestersOrder = ['1r Trimestre', '2n Trimestre', '3r Trimestre'];
