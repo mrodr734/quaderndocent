@@ -713,6 +713,37 @@
       background: var(--accent-green);
       color: white;
     }
+    .btn-voice {
+      background-color: var(--card-bg);
+      color: var(--accent-green);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-voice:hover {
+      background-color: var(--input-bg);
+      border-color: var(--accent-green);
+      transform: none;
+    }
+
+    .btn-voice.recording {
+      background-color: #fee2e2 !important;
+      color: #dc2626 !important;
+      border-color: #f87171 !important;
+      animation: pulse-mic 1.2s infinite;
+    }
+
+    @keyframes pulse-mic {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
   </style>
 </head>
 <body>
@@ -988,6 +1019,10 @@
                 </select>
               </div>
             </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+  <label for="newObsText" style="font-size: 12px; font-weight: 600;">Observació:</label>
+  <button type="button" id="micObsBtn" class="btn-voice" onclick="toggleVoiceDictation('newObsText', 'micObsBtn', false)" title="Dictar per veu">🔴 Dictar</button>
+</div>
             <textarea id="newObsText" rows="3" placeholder="Escriu les observacions..."></textarea>
             
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
@@ -1075,6 +1110,7 @@
           <button type="button" class="editor-btn" onclick="formatText('italic')" title="Cursiva"><i>I</i></button>
           <button type="button" class="editor-btn" onclick="formatText('underline')" title="Subratllat tradicional"><u>U</u></button>
           <button type="button" class="editor-btn" onclick="highlightTextInLogbook()" style="background:#ffe8dc; color:#e07a5f;" title="Subratllador taronja">🖍️ Subratllador</button>
+          <button type="button" id="micLogbookBtn" class="btn-voice" style="margin-left: auto;" onclick="toggleVoiceDictation('logbookContent', 'micLogbookBtn', true)" title="Dictar per veu">🎙️🔴 Dictar</button>
         </div>
         <div id="logbookContent" class="rich-editor" contenteditable="true" placeholder="Escriu les activitats realitzades, dinamismes, tasques pendents..."></div>
 
@@ -3374,6 +3410,89 @@ function getDefaultTrimestre() {
   function copyReport() {
     const text = document.getElementById('reportText').innerText;
     navigator.clipboard.writeText(text).then(() => { alert("Informe copiat al porta-retalls!"); });
+  }
+  let activeRecognition = null;
+  let activeMicBtnId = null;
+
+  function toggleVoiceDictation(targetId, btnId, isRichEditor) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("El teu navegador no admet el dictat per veu. Prova-ho amb Google Chrome, Edge o Safari.");
+      return;
+    }
+
+    // Si ja està gravant aquest botó, aturem el dictat
+    if (activeRecognition && activeMicBtnId === btnId) {
+      activeRecognition.stop();
+      return;
+    }
+
+    // Si hi havia un altre micròfon obert, l'aturem primer
+    if (activeRecognition) {
+      activeRecognition.stop();
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ca-ES';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    const btn = document.getElementById(btnId);
+    const target = document.getElementById(targetId);
+
+    recognition.onstart = function() {
+      activeRecognition = recognition;
+      activeMicBtnId = btnId;
+      btn.classList.add('recording');
+      btn.innerHTML = '⏹️ Escoltant...';
+    };
+
+    recognition.onresult = function(event) {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript;
+        }
+      }
+      transcript = transcript.trim();
+      if (!transcript) return;
+
+      // Posem majúscula inicial si el camp està buit o acaba en punt
+      const currentText = isRichEditor ? target.innerText.trim() : target.value.trim();
+      if (!currentText || /[.!?]$/.test(currentText)) {
+        transcript = transcript.charAt(0).toUpperCase() + transcript.slice(1);
+      }
+
+      if (isRichEditor) {
+        const sep = target.innerText.trim().length > 0 ? ' ' : '';
+        target.innerHTML += sep + transcript;
+      } else {
+        const sep = target.value.trim().length > 0 ? ' ' : '';
+        target.value += sep + transcript;
+      }
+    };
+
+    recognition.onerror = function(event) {
+      if (event.error === 'not-allowed') {
+        alert("Cal donar permís d'accés al micròfon al navegador per poder dictar.");
+      }
+      resetMicButton();
+    };
+
+    recognition.onend = function() {
+      resetMicButton();
+    };
+
+    function resetMicButton() {
+      if (btn) {
+        btn.classList.remove('recording');
+        btn.innerHTML = '🎙️ Dictar';
+      }
+      activeRecognition = null;
+      activeMicBtnId = null;
+    }
+
+    recognition.start();
   }
 </script>
 
