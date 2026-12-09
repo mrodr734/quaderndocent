@@ -7,7 +7,7 @@
   <!-- Carrega de la font Plus Jakarta Sans des de Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
     :root {
@@ -16,7 +16,6 @@
       --accent-green: #2d6a4f;
       --accent-dark: #1b4332;
       --text: #2b2d42;
-      --text-muted: #6c757d;
       --border: #d3e2d8;
       --orange: #e07a5f;
     }
@@ -30,7 +29,7 @@
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
@@ -77,26 +76,18 @@
       background-color: #eef6f2;
     }
 
-    select, button, input[type="checkbox"], input[type="password"] {
+    select, button, input[type="checkbox"] {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       font-size: 14px;
     }
 
-    select, input[type="password"] {
+    select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background-color: #fafdfb;
-      color: var(--text);
       margin-top: 6px;
-      box-sizing: border-box;
-    }
-
-    select:focus, input[type="password"]:focus {
-      outline: none;
-      border-color: var(--orange);
-      box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.15);
     }
 
     .btn {
@@ -125,14 +116,6 @@
       background-color: #c85a2b;
     }
 
-    .btn-secondary {
-      background-color: var(--text-muted);
-    }
-
-    .btn-secondary:hover {
-      background-color: #5a6268;
-    }
-
     .options-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -151,27 +134,64 @@
       font-size: 13px;
     }
 
-    /* MODAL DE CONTRASENYA */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
+    /* ESTILS DE LA VISTA PREVIA A PANTALLA */
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+      background: white;
     }
 
-    .modal-content {
-      background: var(--card-bg);
-      color: var(--text);
-      padding: 26px;
-      border-radius: 14px;
-      width: 440px;
-      max-width: 90%;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    .preview-table th, .preview-table td {
       border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .preview-table th.col-left, .preview-table td.col-left {
+      text-align: left;
+    }
+
+    .preview-table thead th {
+      background-color: var(--accent-dark) !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .preview-table tr:nth-child(even) {
+      background: #f9fbf9;
+    }
+
+    .partials-list {
+      font-size: 11px;
+      color: #52606d;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .partial-badge {
+      display: inline-block;
+      background: #eef6f2;
+      color: #1b4332;
+      border: 1px solid #cce3d6;
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin: 1px;
+      font-size: 10.5px;
+    }
+
+    .final-score-badge {
+      display: inline-block;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-top: 2px;
     }
 
     /* ESTILS PER A LA IMPRESSIÓ / GENERACIÓ DE PDF */
@@ -195,26 +215,40 @@
       }
 
       .print-header {
-        border-bottom: 2px solid #2d6a4f;
+        border-bottom: 2px solid #1b4332;
         padding-bottom: 8px;
         margin-bottom: 15px;
       }
 
-      table {
+      .preview-table {
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 15px;
         font-size: 11px;
       }
 
-      th, td {
-        border: 1px solid #ccc;
+      .preview-table th, .preview-table td {
+        border: 1px solid #b7cbbd;
         padding: 6px 8px;
-        text-align: left;
       }
 
-      th {
+      .preview-table thead th {
+        background-color: #1b4332 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .final-score-badge {
+        background-color: #1b4332 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .partial-badge {
         background-color: #eef6f2 !important;
+        color: #1b4332 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -226,29 +260,6 @@
         margin-bottom: 12px;
         page-break-inside: avoid;
       }
-    }
-
-    /* ESTILS DE LA VISTA PRÈVIA A PANTALLA */
-    .preview-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-top: 10px;
-    }
-
-    .preview-table th, .preview-table td {
-      border: 1px solid var(--border);
-      padding: 8px;
-      text-align: left;
-    }
-
-    .preview-table th {
-      background: var(--accent-green);
-      color: white;
-    }
-
-    .preview-table tr:nth-child(even) {
-      background: #f9fbf9;
     }
   </style>
 </head>
@@ -309,118 +320,21 @@
 
 </div>
 
-<!-- Modal per desencriptar còpies de seguretat -->
-<div id="cryptoPasswordModal" class="modal-overlay no-print" style="display:none;">
-  <div class="modal-content">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h4 style="margin:0; color:var(--accent-green);">🔑 Còpia de seguretat encriptada</h4>
-      <button type="button" id="cryptoModalCloseBtn" style="background:none; border:none; color:var(--text); font-size:18px; cursor:pointer; padding:0;">✕</button>
-    </div>
-
-    <p style="font-size:13px; color:var(--text); line-height:1.5; margin-top:0; margin-bottom:12px;">
-      Aquest fitxer està protegit. Introdueix la contrasenya per desbloquejar i carregar les dades:
-    </p>
-
-    <label for="cryptoModalInput" style="font-size:12px; font-weight:600;">Contrasenya:</label>
-    <input type="password" id="cryptoModalInput" placeholder="Introdueix la contrasenya..." style="margin-bottom: 16px;">
-
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button type="button" id="cryptoModalCancelBtn" class="btn btn-secondary">Cancel·lar</button>
-      <button type="button" id="cryptoModalConfirmBtn" class="btn">🔓 Desbloquejar</button>
-    </div>
-  </div>
-</div>
-
 <script>
   let importedDb = null;
-
-  // Desxifratge natiu (Web Crypto API - AES-GCM 256-bit)
-  async function decryptJsonData(encryptedObj, password) {
-    const base64ToBuffer = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-    const enc = new TextEncoder();
-    const dec = new TextDecoder();
-
-    const salt = base64ToBuffer(encryptedObj.salt);
-    const iv = base64ToBuffer(encryptedObj.iv);
-    const data = base64ToBuffer(encryptedObj.data);
-
-    const keyMaterial = await crypto.subtle.importKey(
-      "raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]
-    );
-    const key = await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
-      keyMaterial,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["decrypt"]
-    );
-
-    const decrypted = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: iv }, key, data
-    );
-    return dec.decode(decrypted);
-  }
-
-  function askDecryptPasswordModal() {
-    return new Promise((resolve) => {
-      const modal = document.getElementById('cryptoPasswordModal');
-      const inputEl = document.getElementById('cryptoModalInput');
-      const confirmBtn = document.getElementById('cryptoModalConfirmBtn');
-      const cancelBtn = document.getElementById('cryptoModalCancelBtn');
-      const closeBtn = document.getElementById('cryptoModalCloseBtn');
-
-      inputEl.value = '';
-      modal.style.display = 'flex';
-      setTimeout(() => inputEl.focus(), 50);
-
-      const cleanup = (result) => {
-        modal.style.display = 'none';
-        confirmBtn.onclick = null;
-        cancelBtn.onclick = null;
-        closeBtn.onclick = null;
-        inputEl.onkeydown = null;
-        resolve(result);
-      };
-
-      confirmBtn.onclick = () => cleanup(inputEl.value);
-      cancelBtn.onclick = () => cleanup(null);
-      closeBtn.onclick = () => cleanup(null);
-      inputEl.onkeydown = (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); cleanup(inputEl.value); }
-        if (e.key === 'Escape') { e.preventDefault(); cleanup(null); }
-      };
-    });
-  }
 
   function handleFileSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
 
+    document.getElementById('fileNameDisplay').innerText = `Fitxer seleccionat: ${file.name}`;
+
     const reader = new FileReader();
-    reader.onload = async function(evt) {
+    reader.onload = function(evt) {
       try {
-        let parsed = JSON.parse(evt.target.result);
-
-        if (parsed && parsed.encrypted === true) {
-          const password = await askDecryptPasswordModal();
-          if (!password) {
-            e.target.value = '';
-            return;
-          }
-
-          try {
-            const decryptedText = await decryptJsonData(parsed, password.trim());
-            parsed = JSON.parse(decryptedText);
-          } catch (decryptErr) {
-            alert("❌ Contrasenya incorrecta o fitxer malmès. No s'han pogut desxifrar les dades.");
-            e.target.value = '';
-            return;
-          }
-        }
-
+        const parsed = JSON.parse(evt.target.result);
         if (parsed && Array.isArray(parsed.groups)) {
           importedDb = parsed;
-          document.getElementById('fileNameDisplay').innerText = `Fitxer seleccionat: ${file.name}`;
           populateGroupSelector();
           document.getElementById('exportOptionsPanel').style.display = 'block';
           renderPreview();
@@ -430,7 +344,6 @@
       } catch (err) {
         alert("Error en llegir el fitxer JSON: " + err.message);
       }
-      e.target.value = '';
     };
     reader.readAsText(file);
   }
@@ -471,23 +384,22 @@
 
     let html = `
       <div class="print-header">
-        <h2 style="margin:0; color:#2d6a4f;">🏫 Informe i Dossier de Traspàs Docent</h2>
+        <h2 style="margin:0; color:#1b4332;">🏫 Informe i Dossier de Traspàs Docent</h2>
         <h3 style="margin:4px 0 0 0; color:#4a5568;">Grup: ${group.name}</h3>
         <p style="font-size:12px; color:#666; margin:4px 0 0 0;">Generat el: ${new Date().toLocaleDateString('ca-ES')} | Àrees: ${group.areas.join(', ')}</p>
       </div>
     `;
 
-    // 1. MATRIU DE RESUM DE LES MITJANES DEL GRUP
+    // 1. MATRIU DE RESUM DE LES QUALIFICACIONS (PARCIALS + FINAL D'ÀREA, SENSE ARTICLE)
     if (incGrades && group.students && group.students.length > 0) {
       html += `
-        <h3 style="color:#2d6a4f; margin-top:20px;">📊 Resum de Qualificacions Finals del Grup</h3>
+        <h3 style="color:#1b4332; margin-top:20px;">📊 Marcador i Qualificacions per Àrea (Parcials i Final)</h3>
         <table class="preview-table">
           <thead>
             <tr>
-              <th style="width:30px;">#</th>
-              <th>Nom i Cognoms</th>
-              <th>Article</th>
-              ${group.areas.map(a => `<th>${a}</th>`).join('')}
+              <th style="width:35px;">#</th>
+              <th class="col-left" style="min-width:160px;">Alumne/a</th>
+              ${group.areas.map(a => `<th>${a}<br><span style="font-size:10px; font-weight:400; opacity:0.9;">(Parcials / Final)</span></th>`).join('')}
             </tr>
           </thead>
           <tbody>
@@ -497,11 +409,31 @@
         html += `
           <tr>
             <td><strong>${idx + 1}</strong></td>
-            <td><strong>${s.name}</strong></td>
-            <td>${s.article || 'En'}</td>
+            <td class="col-left"><strong>${s.name}</strong></td>
             ${group.areas.map(a => {
-              const score = calculateWeightedScore(group, s, a, 'FINAL');
-              return `<td>${score !== null ? score : '-'}</td>`;
+              const areaGrades = (s.grades || []).filter(g => g.area === a);
+              const finalScore = calculateWeightedScore(group, s, a, 'FINAL');
+
+              if (areaGrades.length === 0 && finalScore === null) {
+                return `<td style="color:#999;">-</td>`;
+              }
+
+              // Llista de notes parcials amb el trimestre o nom de prova
+              const partialsHtml = areaGrades.map(g => {
+                const label = g.name ? `${g.name} (${g.trimestre})` : g.trimestre;
+                return `<span class="partial-badge" title="${label}">${g.trimestre}: <strong>${g.val}</strong></span>`;
+              }).join(' ');
+
+              const finalHtml = finalScore !== null
+                ? `<div><span class="final-score-badge">Final: ${finalScore}</span></div>`
+                : '';
+
+              return `
+                <td>
+                  <div class="partials-list">${partialsHtml}</div>
+                  ${finalHtml}
+                </td>
+              `;
             }).join('')}
           </tr>
         `;
@@ -513,12 +445,12 @@
     // 2. CONTROL DE TASQUES DEL GRUP
     if (incTasks && group.tasks && group.tasks.length > 0) {
       html += `
-        <h3 style="color:#2d6a4f; margin-top:25px;">📋 Estat de Lliurament de Tasques de Grup</h3>
+        <h3 style="color:#1b4332; margin-top:25px;">📋 Estat de Lliurament de Tasques de Grup</h3>
         <table class="preview-table">
           <thead>
             <tr>
-              <th style="width:30px;">#</th>
-              <th>Alumne/a</th>
+              <th style="width:35px;">#</th>
+              <th class="col-left">Alumne/a</th>
               ${group.tasks.map(t => `<th>${typeof t === 'object' ? t.name : t}</th>`).join('')}
             </tr>
           </thead>
@@ -529,11 +461,11 @@
         html += `
           <tr>
             <td>${idx + 1}</td>
-            <td>${s.name}</td>
+            <td class="col-left"><strong>${s.name}</strong></td>
             ${group.tasks.map(t => {
               const taskId = typeof t === 'object' ? t.id : t;
               const isDone = s.tasksCompleted && s.tasksCompleted[taskId];
-              return `<td style="text-align:center;">${isDone ? '✅ Feta' : '❌ Pendent'}</td>`;
+              return `<td>${isDone ? '✅ Feta' : '❌ Pendent'}</td>`;
             }).join('')}
           </tr>
         `;
@@ -544,20 +476,20 @@
 
     // 3. DETALL INDIVIDUAL PER ALUMNE (OBSERVACIONS I REGISTRE DE NOTES)
     if (group.students && group.students.length > 0) {
-      html += `<h3 style="color:#2d6a4f; margin-top:30px; page-break-before: always;">👤 Fitxa i Seguiment Individual de l'Alumnat</h3>`;
+      html += `<h3 style="color:#1b4332; margin-top:30px; page-break-before: always;">👤 Fitxa i Seguiment Individual de l'Alumnat</h3>`;
 
       group.students.forEach((s, idx) => {
         const obsList = (s.observations || []).filter(o => incInternal || !o.isInternal);
-        const gradesList = (s.grades || []).filter(g => g.val !== null && g.val !== undefined && g.val !== '');
+        const gradesList = s.grades || [];
 
         html += `
           <div class="student-card">
-            <h4 style="margin:0 0 6px 0; color:#1b4332;">${idx + 1}. ${s.name} <span style="font-size:12px; font-weight:normal; color:#666;">(Article: ${s.article || 'En'})</span></h4>
+            <h4 style="margin:0 0 6px 0; color:#1b4332;">${idx + 1}. ${s.name}</h4>
         `;
 
         if (incGrades && gradesList.length > 0) {
           html += `<p style="font-size:11px; margin:4px 0;"><strong>Historial de Proves Numèriques:</strong> ` +
-            gradesList.map(g => `[${g.area} - ${g.trimestre}: <b>${g.val}</b>]`).join(' ') + `</p>`;
+            gradesList.map(g => `[${g.area} - ${g.trimestre}${g.name ? ' (' + g.name + ')' : ''}: <b>${g.val}</b>]`).join(' ') + `</p>`;
         }
 
         if (incObs) {
@@ -579,15 +511,15 @@
     // 4. ACORDS I REUNIONS DEL CENTRE
     if (incMeetings && importedDb.schoolMeetings && importedDb.schoolMeetings.length > 0) {
       html += `
-        <h3 style="color:#2d6a4f; margin-top:30px; page-break-before: always;">🏫 Acords i Anotacions de Reunió del Centre</h3>
+        <h3 style="color:#1b4332; margin-top:30px; page-break-before: always;">🏫 Acords i Anotacions de Reunió del Centre</h3>
       `;
 
       importedDb.schoolMeetings.forEach(m => {
         html += `
-          <div class="student-card" style="background:#fcfdfe; border-left: 4px solid #2d6a4f;">
+          <div class="student-card" style="background:#fcfdfe; border-left: 4px solid #1b4332;">
             <strong style="font-size:13px; color:#1b4332;">[${m.type}] ${m.title}</strong>
             <span style="font-size:11px; color:#666; float:right;">📅 ${m.date}</span>
-            <div style="font-size:12px; margin:6px 0 0 0; white-space: pre-wrap;">${m.content}</div>
+            <p style="font-size:12px; margin:6px 0 0 0; white-space: pre-wrap;">${m.content}</p>
           </div>
         `;
       });
@@ -599,23 +531,23 @@
   function calculateWeightedScore(group, student, areaName, trimestreName) {
     if (!student.grades) return null;
     const DEFAULT_CAT = [
-      { name: "Prova escrita", weight: 40 },
+      { name: "Proves escrites", weight: 40 },
       { name: "Expressió oral i exposicions", weight: 30 },
       { name: "Treball diari, tasques i projectes", weight: 20 },
       { name: "Actitud", weight: 10 }
     ];
 
     const weights = (group.areaWeights && group.areaWeights[areaName]) ? group.areaWeights[areaName] : DEFAULT_CAT;
-    const filteredGrades = student.grades.filter(g => g.area === areaName && (trimestreName === 'FINAL' || g.trimestre === trimestreName) && g.val !== null && g.val !== undefined && g.val !== '');
+    const filteredGrades = student.grades.filter(g => g.area === areaName && (trimestreName === 'FINAL' || g.trimestre === trimestreName));
     if (filteredGrades.length === 0) return null;
 
     let totalWeightedScore = 0;
     let totalWeightApplied = 0;
 
     weights.forEach(w => {
-      const catGrades = filteredGrades.filter(g => g.category === w.name || (w.name === 'Prova escrita' && g.category === 'Proves escrites') || (!g.category && w.name === DEFAULT_CAT[0].name));
+      const catGrades = filteredGrades.filter(g => g.category === w.name || (!g.category && w.name === DEFAULT_CAT[0].name));
       if (catGrades.length > 0) {
-        const catAvg = catGrades.reduce((acc, curr) => acc + parseFloat(curr.val), 0) / catGrades.length;
+        const catAvg = catGrades.reduce((acc, curr) => acc + curr.val, 0) / catGrades.length;
         totalWeightedScore += catAvg * (w.weight / 100);
         totalWeightApplied += (w.weight / 100);
       }
@@ -625,7 +557,7 @@
     return (totalWeightedScore / totalWeightApplied).toFixed(1);
   }
 
-  // EXPORTACIÓ EN FORMAT CSV / EXCEL
+  // EXPORTACIÓ EN FORMAT CSV / EXCEL (SENSE ARTICLE I AMB PARCIALS + FINAL)
   function exportToExcel() {
     if (!importedDb || importedDb.groups.length === 0) {
       alert("Carrega primer un fitxer JSON.");
@@ -634,15 +566,17 @@
 
     const groupIdx = document.getElementById('groupSelect').value;
     const group = importedDb.groups[groupIdx];
-    const incInternal = document.getElementById('optIncludeInternal').checked;
 
     if (!group || !group.students) return;
 
     let csvContent = "\uFEFF"; // BOM per reconèixer accents i caràcters en català a Excel
 
-    // Capçalera Excel
-    const headers = ["#", "Nom i Cognoms", "Article"];
-    group.areas.forEach(a => headers.push(`Nota Final: ${a}`));
+    // Capçalera Excel (sense Article, amb Parcials i Nota Final per àrea)
+    const headers = ["#", "Alumne/a"];
+    group.areas.forEach(a => {
+      headers.push(`Parcials: ${a}`);
+      headers.push(`Nota Final: ${a}`);
+    });
     if (group.tasks) {
       group.tasks.forEach(t => headers.push(`Tasca: ${typeof t === 'object' ? t.name : t}`));
     }
@@ -652,11 +586,17 @@
 
     // Files per alumne
     group.students.forEach((s, idx) => {
-      const row = [(idx + 1), `"${s.name.replace(/"/g, '""')}"`, `"${s.article || 'En'}"`];
+      const row = [(idx + 1), `"${s.name}"`];
 
-      // Notes
+      // Parcials i Notes Finals per àrea
       group.areas.forEach(a => {
+        const areaGrades = (s.grades || []).filter(g => g.area === a);
+        const partialsStr = areaGrades.length > 0
+          ? areaGrades.map(g => `${g.trimestre}${g.name ? ' (' + g.name + ')' : ''}: ${g.val}`).join(" | ")
+          : "-";
         const score = calculateWeightedScore(group, s, a, 'FINAL');
+
+        row.push(`"${partialsStr}"`);
         row.push(`"${score !== null ? score : '-'}"`);
       });
 
@@ -669,9 +609,8 @@
         });
       }
 
-      // Observacions (respectant la casella d'anotacions internes)
+      // Observacions
       const obsText = (s.observations || [])
-        .filter(o => incInternal || !o.isInternal)
         .map(o => `[${o.trimestre} - ${o.area}]: ${o.text}`)
         .join(" | ")
         .replace(/"/g, '""');
