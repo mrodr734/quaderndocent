@@ -828,7 +828,7 @@
   <div class="main-nav">
     <button type="button" id="tabGroupsBtn" class="nav-btn active" onclick="switchMainTab('groups')">📋 Seguiment de l'alumnat</button>
     <button type="button" id="tabLogbookBtn" class="nav-btn" onclick="switchMainTab('logbook')">🧭 Quadern de bitàcola</button>
-    <button type="button" id="tabSchoolBtn" class="nav-btn" onclick="switchMainTab('school')">📅 Reunions i acords</button>
+    <button type="button" id="tabSchoolBtn" class="nav-btn" onclick="switchMainTab('school')">🏫 Reunions i acords</button>
   </div>
 
  <div id="noticePrivacy" class="privacy-notice">
@@ -862,7 +862,11 @@
 
         <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border);">
 
-      <h3 style="margin:0 0 10px 0;">2. Alumnes de <span id="selectedGroupTitle"></span></h3>
+        <div id="studentSection" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">Alumnes de <span id="selectedGroupTitle"></span></h3>
+            <button type="button" onclick="openWeightsModal()" style="font-size:11px; padding:4px 8px; background-color:#4a5568;" title="Configurar percentatges de les àrees">⚙️ Ponderacions</button>
+          </div>
 
           <div style="background: var(--input-bg); border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 15px;">
            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
@@ -903,12 +907,12 @@
       <!-- PANEL DRETA: DETALL I MATRIU DEL GRUP -->
       <div class="panel">
         
-       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div id="groupOverviewSection" style="display:none; margin-bottom:20px; background:var(--input-bg); border:1px solid var(--border); padding:18px; border-radius:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
               <h3 style="margin:0; font-size:16px;">📊 Resum del grup</h3>
               <button type="button" onclick="openBulkGradeModal()" class="btn-green" style="font-size:11px; padding:4px 8px;">📝 Notes per prova</button>
               <button type="button" id="toggleMatrixViewBtn" onclick="toggleGroupMatrixViewMode()" style="font-size:11px; padding:4px 8px; background:#4a5568;">🔍 Desglossar proves</button>
-              <button type="button" onclick="openWeightsModal()" style="font-size:11px; padding:4px 8px; background-color:#4a5568;" title="Configurar percentatges de les àrees">⚙️ Ponderacions</button>
               <button type="button" id="toggleMatrixBtn" onclick="toggleGroupMatrix()" style="font-size:11px; padding:4px 8px; background:#6c757d;">▲ Amagar</button>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
@@ -1076,7 +1080,7 @@
   <!-- SECCIÓ 2: QUADERN DE BITÀCOLA -->
   <div id="sectionLogbook" style="display:none;">
     <div class="panel">
-      <h3>Quadern de bitàcola de sessions</h3>
+      <h3>🧭 Quadern de bitàcola de sessions</h3>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
         Anota aquí les programacions diàries, el desenvolupament de les sessions i les observacions de grup per a cada àrea.
       </p>
@@ -1134,13 +1138,13 @@
   <!-- SECCIÓ 3: REUNIONS I ACORDS -->
   <div id="sectionSchool" style="display:none;">
     <div class="panel">
-      <h3>Registre de reunions, claustres i acords del centre</h3>
+      <h3>🏫 Registre de reunions, claustres i acords del centre</h3>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
         Anota aquí les decisions, acords pedagògics o informacions importants dels claustres, la direcció o les trobades de cicle.
       </p>
 
       <div style="background: var(--input-bg); border: 1px solid var(--border); padding: 18px; border-radius: 14px; margin-bottom: 20px;">
-        <h4 style="margin-top:0;">✏️ Nova acta / anotació de reunió</h4>
+        <h4 style="margin-top:0;">✍️ Nova acta / anotació de reunió</h4>
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 8px;">
           <div>
             <label style="font-size: 12px; font-weight: 600;">Títol / tema de la reunió:</label>
