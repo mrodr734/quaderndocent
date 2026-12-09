@@ -1595,12 +1595,60 @@ function closeWelcomeModal() {
   let activeViewingTaskId = null;
   let lastGeneratedPrompt = "";
 
-  const DEFAULT_CATEGORIES = [
+const DEFAULT_CATEGORIES = [
     { name: "Prova escrita", weight: 40 },
-    { name: "Expressió oral i exposicions", weight: 30 },
+    { name: "Presentacions i exposicions", weight: 30 },
     { name: "Treball diari, tasques i projectes", weight: 20 },
     { name: "Actitud", weight: 10 }
   ];
+
+  function getDefaultWeightsForArea(areaName) {
+    const name = areaName.toLowerCase().trim();
+
+    // Àrees lingüístiques (Català, Castellà, Anglès, Francès)
+    if (name.includes('catal') || name.includes('castell') || name.includes('angl') || name.includes('franc') || name.includes('lleng')) {
+      return [
+        { name: "Expressió escrita", weight: 30 },
+        { name: "Expressió oral", weight: 30 },
+        { name: "Comprensió lectora", weight: 20 },
+        { name: "Ortografia i dictats", weight: 10 },
+        { name: "Lectura", weight: 10 }
+      ];
+    }
+
+    // Matemàtiques
+    if (name.includes('mate')) {
+      return [
+        { name: "Proves escrites", weight: 70 },
+        { name: "Resolució de problemes i càlcul", weight: 20 },
+        { name: "Treball diari", weight: 10 }
+      ];
+    }
+
+    // Artística, Música o Educació Física
+    if (name.includes('art') || name.includes('músic') || name.includes('music') || name.includes('plàstic')) {
+      return [
+        { name: "Interpretació instrumental", weight: 25 },
+        { name: "Veu", weight: 25 },
+        { name: "Dansa i moviment", weight: 25 },
+        { name: "Expressió i creativitat", weight: 15 },
+        { name: "Actitud i participació", weight: 10 }
+      ];
+    }
+
+    // Artística, Música o Educació Física
+    if (name.includes('físic') || name.includes('ef')) {
+      return [
+        { name: "Desenvolupament motriu", weight: 25 },
+        { name: "Hàbits i benestar físic", weight: 25 },
+        { name: "Convivència, joc net i gestió emocional", weight: 25 },
+        { name: "Expressió corporal", weight: 25 }
+      ];
+    }
+
+    // Per a qualsevol altra àrea (Medi, Tutoria, etc.), retorna la plantilla genèrica
+    return JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  }
 
   const AREA_COLORS = [
     { bg: '#ffe3d1', text: '#9c3d10' },
