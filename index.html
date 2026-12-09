@@ -2098,7 +2098,7 @@ function getDefaultTrimestre() {
     if (!name) { alert('Escriu el nom del grup.'); return; }
     const areas = areasText ? areasText.split(',').map(a => a.trim()).filter(a => a) : ['General'];
     const areaWeights = {};
-    areas.forEach(a => { areaWeights[a] = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); });
+   areas.forEach(a => { areaWeights[a] = getDefaultWeightsForArea(a); });
 
     db.groups.push({ name: name, areas: areas, areaWeights: areaWeights, tasks: [], students: [] });
     saveDb();
@@ -2645,7 +2645,7 @@ else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bu
     selector.innerHTML = '';
 
     group.areas.forEach(area => {
-      if (!group.areaWeights[area]) group.areaWeights[area] = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+     if (!group.areaWeights[area]) group.areaWeights[area] = getDefaultWeightsForArea(area);
       const opt = document.createElement('option');
       opt.value = area; opt.innerText = area;
       selector.appendChild(opt);
