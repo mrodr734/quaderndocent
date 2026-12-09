@@ -1271,10 +1271,13 @@
       </div>
     </div>
 
-    <label style="font-size:12px; font-weight:600; display:block; margin-top:5px;">Carregar o editar prova existent:</label>
-    <select id="bulkExistingTestsSelect" onchange="loadExistingTestIntoBulkModal()" style="margin-bottom:12px;">
-      <option value="NEW">✨ Nova prova (crear des de zero)</option>
-    </select>
+   <label style="font-size:12px; font-weight:600; display:block; margin-top:5px;">Carregar o editar prova existent:</label>
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+      <select id="bulkExistingTestsSelect" onchange="loadExistingTestIntoBulkModal()" style="margin-bottom:0; flex:1;">
+        <option value="NEW">✨ Nova prova (crear des de zero)</option>
+      </select>
+      <button type="button" id="deleteBulkTestBtn" class="btn-danger" onclick="deleteBulkTestFromGroup()" style="display:none; white-space:nowrap; padding:9px 12px;" title="Eliminar aquesta prova de tots els alumnes del grup">🗑️ Eliminar prova</button>
+    </div>
 
     <div class="modal-scroll" id="bulkGradeStudentList" style="overflow-y:auto; max-height:250px; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:12px;"></div>
 
@@ -2418,33 +2421,72 @@ function getDefaultTrimestre() {
       opt.value = w.name; opt.innerText = `${w.name} (${w.weight}%)`;
       categorySelect.appendChild(opt);
     });
+    document.getElementById('deleteBulkTestBtn').style.display = 'none';
     updateBulkExistingTestsList();
     renderBulkGradeStudents();
   }
 
-  function updateBulkExistingTestsList() {
-    const area = document.getElementById('bulkGradeArea').value;
-    const trimestre = document.getElementById('bulkGradeTrimestre').value;
-    const group = db.groups[selectedGroupIndex];
-    const select = document.getElementById('bulkExistingTestsSelect');
-    select.innerHTML = '<option value="NEW">✨ Nova prova (crear des de zero)</option>';
-
-    const tests = getAllGroupTests(group, trimestre);
-    tests.filter(t => t.area === area).forEach(t => {
-      const opt = document.createElement('option');
-      opt.value = `${t.activityId}|||${t.category}|||${t.testTitle}|||${t.occurrenceIndex}`;
-      opt.innerText = `✏️ ${t.displayTitle} (${t.category})`;
-      select.appendChild(opt);
-    });
-  }
-
   function loadExistingTestIntoBulkModal() {
     const key = document.getElementById('bulkExistingTestsSelect').value;
-    if (key === 'NEW') { document.getElementById('bulkGradeTitle').value = ''; renderBulkGradeStudents(); return; }
+    const deleteBtn = document.getElementById('deleteBulkTestBtn');
+
+    if (key === 'NEW') {
+      document.getElementById('bulkGradeTitle').value = '';
+      deleteBtn.style.display = 'none';
+      renderBulkGradeStudents();
+      return;
+    }
+
+    deleteBtn.style.display = 'inline-flex';
     const [testId, category, testTitle, occurrenceIndex] = key.split('|||');
     document.getElementById('bulkGradeCategory').value = category;
     document.getElementById('bulkGradeTitle').value = testTitle;
     renderBulkGradeStudents(category, testTitle, testId, parseInt(occurrenceIndex));
+  }
+
+  function deleteBulkTestFromGroup() {
+    if (selectedGroupIndex === null) return;
+    const key = document.getElementById('bulkExistingTestsSelect').value;
+    if (key === 'NEW') return;
+
+    const [testId, category, testTitle, occurrenceIndexStr] = key.split('|||');
+    const occurrenceIndex = parseInt(occurrenceIndexStr);
+    const area = document.getElementById('bulkGradeArea').value;
+    const trimestre = document.getElementById('bulkGradeTrimestre').value;
+
+    if (!confirm(`Segur que vols eliminar la prova "${testTitle}" (${area} - ${trimestre}) i totes les seves notes per a tots els alumnes del grup?`)) {
+      return;
+    }
+
+    const group = db.groups[selectedGroupIndex];
+    group.students.forEach(student => {
+      if (!student.grades) return;
+
+      // Cerquem si té la prova vinculada per activityId o id directe
+      const hasDirectMatch = student.grades.some(g => g.activityId == testId || g.id == testId);
+
+      if (hasDirectMatch) {
+        student.grades = student.grades.filter(g => g.activityId != testId && g.id != testId);
+      } else {
+        // Compatibilitat amb proves antigues sense activityId
+        const matchingGrades = student.grades
+          .filter(g => g.area === area && g.category === category && (g.testTitle || g.category) === testTitle && g.trimestre === trimestre)
+          .reverse();
+
+        if (matchingGrades.length >= occurrenceIndex) {
+          const targetGrade = matchingGrades[occurrenceIndex - 1];
+          student.grades = student.grades.filter(g => g !== targetGrade);
+        }
+      }
+    });
+
+    saveDb();
+    closeBulkGradeModal();
+    renderGroupMatrix();
+    if (selectedStudentIndex !== null) {
+      renderGrades();
+      renderSummaryDashboard();
+    }
   }
 
   function renderBulkGradeStudents(filterCat = null, filterTitle = null, filterId = null, occurrenceIndex = 1) {
