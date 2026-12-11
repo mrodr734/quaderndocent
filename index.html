@@ -1051,13 +1051,13 @@
             Genera una proposta de redactat adaptada gramaticalment (excloent anotacions internes):
           </p>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" id="btnReportTrimestral" onclick="generateReport('trimestral')">📝 Informe trimestral</button>
-            <button type="button" id="btnReportAnual" onclick="generateReport('anual')" class="btn-green">🎓 Informe global de curs (juny)</button>
+            <button type="button" id="btnReportTrimestral" onclick="generateReport('trimestral')">📝 Resum trimestral</button>
+            <button type="button" id="btnReportAnual" onclick="generateReport('anual')" class="btn-green">🎓 Resum global del curs</button>
           </div>
 
           <div id="reportContainer" style="display:none;" class="report-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-              <strong id="reportTitle">Informe generat:</strong>
+              <strong id="reportTitle">Resum generat:</strong>
               <div style="display:flex; gap:6px;">
                 <button type="button" onclick="copyReport()" style="font-size: 12px; padding: 4px 8px;">📋 Copiar text</button>
                 <button type="button" onclick="printReportPdf()" class="btn-green" style="font-size: 12px; padding: 4px 8px;">📄 Desar PDF</button>
@@ -1432,7 +1432,7 @@
     </div>
 
     <div style="background:var(--input-bg); border-left:4px solid var(--primary-orange); border-radius:4px; padding:12px; font-size:12px; margin-bottom:15px;">
-      ⚠️ <strong>Atenció:</strong> Si esgotes el límit de l'API o necessites generar els informes de manera ràpida, utilitza el <a href="gemini" target="_blank" style="color:var(--primary-orange-dark); font-weight:bold;">Generador de Prompt</a>.
+      ⚠️ <strong>Atenció:</strong> Si esgotes el límit de l'API o necessites generar els resums de manera ràpida, utilitza el <a href="gemini" target="_blank" style="color:var(--primary-orange-dark); font-weight:bold;">Generador de Prompt</a>.
     <br>
     <br>✅ Fer sevir la clau API permet que la informació es processi de manera confidencial dins la teva XTEC, sense que les dades serveixin d'entrenament a la IA i evitant que cap altre servei extern pugui accedir-hi o emmagatzemar-les.
     </div>
@@ -2222,7 +2222,7 @@ function getDefaultTrimestre() {
         <h3>📋 Control de tasques i lliuraments</h3>
         ${tasksHtml}
 
-        <h3>✍️ Observacions pedagògiques</h3>
+        <h3>✏️ Observacions pedagògiques</h3>
         ${obsHtml}
 
         <script>window.onload = function() { window.print(); };<\/script>
@@ -3726,7 +3726,7 @@ else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bu
     const student = group.students[selectedStudentIndex];
 
     if ((!student.observations || student.observations.length === 0) && (!student.grades || student.grades.length === 0)) {
-      alert("Aquest alumne no té observacions ni notes registrades per redactar l'informe."); return;
+      alert("Aquest alumne no té observacions ni notes registrades per generar-ne un resum."); return;
     }
 
     const reportTextDiv = document.getElementById('reportText');
@@ -3737,7 +3737,7 @@ else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bu
 
     let secondsElapsed = 0;
     const formatTime = (s) => `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
-    const updateTimerMessage = (extraText = "") => { reportTextDiv.innerText = `⏱️ Generant informe... (${formatTime(secondsElapsed)}) ${extraText}`; };
+    const updateTimerMessage = (extraText = "") => { reportTextDiv.innerText = `⏱️ Generant resum... (${formatTime(secondsElapsed)}) ${extraText}`; };
 
     updateTimerMessage();
     reportTimerInterval = setInterval(() => { secondsElapsed++; updateTimerMessage(); }, 1000);
@@ -3769,10 +3769,10 @@ else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bu
 
     let promptText = "";
     if (type === 'trimestral') {
-      reportTitleDiv.innerText = "📝 Informe de final de trimestre:";
+      reportTitleDiv.innerText = "📝 Resum de final de trimestre:";
       promptText = `${instruccionsNormes}\nGrup: ${group.name}.\nÀrees: ${group.areas.join(', ')}.\nResum qualificacions:\n${summaryGradesFormatted}\n\nObservacions:\n${obsFormatted || 'Sense observacions'}`;
     } else {
-      reportTitleDiv.innerText = "🎓 Informe global de final de curs (juny):";
+      reportTitleDiv.innerText = "🎓 Resum global de final de curs:";
       promptText = `${instruccionsNormes}\nInforme GLOBAL per a ${nameWithArticle}.\nGrup: ${group.name}.\nÀrees: ${group.areas.join(', ')}.\nResum qualificacions:\n${summaryGradesFormatted}\n\nObservacions:\n${obsFormatted || 'Sense observacions'}`;
     }
 
@@ -3795,7 +3795,7 @@ else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bu
 
       if (!response.ok) {
         clearInterval(reportTimerInterval);
-        displayReportError("❌ Error en generar l'informe. Comprova la clau API o la connexió.");
+        displayReportError("❌ Error en generar el resum. Comprova la clau API o la connexió.");
         return;
       }
 
@@ -3827,13 +3827,13 @@ else if (selectedOptText.includes('(3r Trimestre)')) document.getElementById('bu
       clearInterval(reportTimerInterval);
     } catch (e) {
       clearInterval(reportTimerInterval);
-      displayReportError("⚠️ Error de connexió en generar l'informe.");
+      displayReportError("⚠️ Error de connexió en generar el resumR.");
     }
   }
 
   function copyReport() {
     const text = document.getElementById('reportText').innerText;
-    navigator.clipboard.writeText(text).then(() => { alert("Informe copiat al porta-retalls!"); });
+    navigator.clipboard.writeText(text).then(() => { alert("Resum copiat al porta-retalls!"); });
   }
   let activeRecognition = null;
   let activeMicBtnId = null;
