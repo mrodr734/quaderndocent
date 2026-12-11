@@ -934,8 +934,9 @@
             <div style="display: flex; align-items: center; gap: 8px;">
               <button type="button" id="prevStudentBtn" class="nav-arrow-btn" onclick="navigateStudent(-1)" title="Alumne/a anterior">◀</button>
               <button type="button" id="nextStudentBtn" class="nav-arrow-btn" onclick="navigateStudent(1)" title="Alumne/a següent">▶</button>
-              <h2 id="currentStudentHeader" style="margin: 0;">Selecciona un alumne</h2>
+            <h2 id="currentStudentHeader" style="margin: 0;">Selecciona un alumne</h2>
               <button type="button" onclick="editStudentName()" style="font-size: 11px; padding: 4px 8px; background-color: #6c757d;" title="Editar el nom d'aquest infant">✏️ Editar nom</button>
+              <button type="button" onclick="printStudentSheet()" class="btn-green" style="font-size: 11px; padding: 4px 8px;" title="Imprimir o desar en PDF les notes i observacions d'aquest infant">🖨️ Fitxa PDF</button>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <label style="font-size:12px; font-weight:600;">Article/Pronom:</label>
@@ -2078,6 +2079,159 @@ function getDefaultTrimestre() {
     printWindow.document.close();
   }
 
+  function printStudentSheet() {
+    if (selectedGroupIndex === null || selectedStudentIndex === null) return;
+    const group = db.groups[selectedGroupIndex];
+    const student = group.students[selectedStudentIndex];
+    const selectedTrimestre = document.getElementById('summaryTrimestreSelector').value;
+
+    // Preguntem si vol incloure les anotacions internes (només si en té)
+    const hasInternalObs = (student.observations || []).some(o => o.isInternal);
+    let includeInternal = false;
+    if (hasInternalObs) {
+      includeInternal = confirm("Vols incloure també les anotacions internes (🔒) a la fitxa impresa?\n\n- Acceptar: Incloure-ho tot\n- Cancel·lar: Només observacions públiques");
+    }
+
+    const todayStr = new Date().toLocaleDateString('ca-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+    // 1. Taula de resum de mitjanes ponderades
+    let summaryHtml = `<table class="data-table"><thead><tr><th>Àrea / Matèria</th><th style="width:120px; text-align:center;">Mitjana (${selectedTrimestre})</th><th style="width:120px; text-align:center;">Qualificació</th></tr></thead><tbody>`;
+    group.areas.forEach(area => {
+      const score = calculateWeightedScore(student, area, selectedTrimestre);
+      const q = score !== null ? getQualificacioOficial(score) : { text: '-' };
+      summaryHtml += `<tr>
+        <td><strong>${area}</strong></td>
+        <td style="text-align:center;">${score !== null ? score : '-'}</td>
+        <td style="text-align:center;"><strong>${q.text}</strong></td>
+      </tr>`;
+    });
+    summaryHtml += `</tbody></table>`;
+
+    // 2. Desglossament de notes per àrea
+    let gradesHtml = '';
+    group.areas.forEach(area => {
+      const areaGrades = (student.grades || []).filter(g => g.area === area && (selectedTrimestre === 'FINAL' || g.trimestre === selectedTrimestre));
+      if (areaGrades.length > 0) {
+        gradesHtml += `<h4>📘 ${area}</h4>
+        <table class="data-table">
+          <thead><tr><th>Prova / Instrument</th><th style="width:110px;">Trimestre</th><th style="width:90px;">Data</th><th style="width:80px; text-align:center;">Nota</th></tr></thead>
+          <tbody>`;
+        areaGrades.forEach(g => {
+          const valDisplay = (g.val !== null && g.val !== undefined && g.val !== '') ? `<strong>${g.val}</strong>` : 'Pendent';
+          gradesHtml += `<tr>
+            <td>${g.testTitle || g.category || 'General'} <span style="color:#666; font-size:11px;">[${g.category}]</span></td>
+            <td>${g.trimestre}</td>
+            <td>${g.date || '-'}</td>
+            <td style="text-align:center;">${valDisplay}</td>
+          </tr>`;
+        });
+        gradesHtml += `</tbody></table>`;
+      }
+    });
+    if (!gradesHtml) gradesHtml = `<p class="empty-msg">Sense proves registrades per al període seleccionat (${selectedTrimestre}).</p>`;
+
+    // 3. Control de tasques assignades
+    const studentTasks = (group.tasks || []).filter(task => {
+      const taskId = typeof task === 'object' ? task.id : task;
+      if (typeof task !== 'object' || !task.assignedStudents) return true;
+      return task.assignedStudents.includes(selectedStudentIndex) || (student.tasksCompleted && student.tasksCompleted.hasOwnProperty(taskId));
+    });
+
+    let tasksHtml = '';
+    if (studentTasks.length > 0) {
+      tasksHtml = `<table class="data-table"><thead><tr><th>Tasca</th><th style="width:130px;">Àrea</th><th style="width:110px; text-align:center;">Estat</th></tr></thead><tbody>`;
+      studentTasks.forEach(task => {
+        const taskId = typeof task === 'object' ? task.id : task;
+        const taskName = typeof task === 'object' ? task.name : task;
+        const taskArea = typeof task === 'object' && task.area ? task.area : 'General';
+        const isDone = !!(student.tasksCompleted && student.tasksCompleted[taskId]);
+        tasksHtml += `<tr>
+          <td>${taskName}</td>
+          <td>${taskArea}</td>
+          <td style="text-align:center;">${isDone ? '✅ Lliurat' : '❌ Pendent'}</td>
+        </tr>`;
+      });
+      tasksHtml += `</tbody></table>`;
+    } else {
+      tasksHtml = `<p class="empty-msg">Cap tasca assignada.</p>`;
+    }
+
+    // 4. Historial d'observacions (filtrat per període i privacitat)
+    const filteredObs = (student.observations || []).filter(o => {
+      const matchPeriod = (selectedTrimestre === 'FINAL' || o.trimestre === selectedTrimestre);
+      const matchPrivacy = includeInternal || !o.isInternal;
+      return matchPeriod && matchPrivacy;
+    });
+
+    let obsHtml = '';
+    if (filteredObs.length > 0) {
+      filteredObs.forEach(o => {
+        const internalTag = o.isInternal ? ` <span class="tag-internal">🔒 Interna</span>` : '';
+        obsHtml += `<div class="obs-item">
+          <div class="obs-header">
+            <strong>${o.area}</strong> · ${o.trimestre} · 📅 ${o.date}${internalTag}
+          </div>
+          <div class="obs-body">${o.text.replace(/\n/g, '<br>')}</div>
+        </div>`;
+      });
+    } else {
+      obsHtml = `<p class="empty-msg">Cap observació registrada per al període seleccionat (${selectedTrimestre}).</p>`;
+    }
+
+    // Obertura de finestra d'impressió
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="ca">
+      <head>
+        <meta charset="UTF-8">
+        <title>Fitxa individual - ${student.name}</title>
+        <style>
+          body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; padding: 28px; color: #212529; line-height: 1.5; font-size: 13px; }
+          .doc-header { border-bottom: 2px solid #2d6a4f; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+          h1 { color: #2d6a4f; font-size: 20px; margin: 0; }
+          .subtitle { font-size: 13px; color: #555; margin-top: 4px; }
+          h3 { color: #2d6a4f; font-size: 15px; border-bottom: 1px solid #d8e2dc; padding-bottom: 4px; margin: 22px 0 10px 0; }
+          h4 { color: #1b4332; font-size: 13px; margin: 14px 0 6px 0; }
+          .data-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }
+          .data-table th, .data-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+          .data-table th { background-color: #f1f5f9; color: #1e293b; font-weight: 700; }
+          .obs-item { border: 1px solid #cbd5e1; border-left: 4px solid #e07a5f; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; }
+          .obs-header { font-size: 11px; color: #475569; margin-bottom: 4px; }
+          .obs-body { font-size: 13px; color: #1e293b; }
+          .tag-internal { background: #e2e8f0; color: #334155; padding: 1px 6px; border-radius: 4px; font-weight: bold; }
+          .empty-msg { color: #64748b; font-style: italic; font-size: 12px; }
+          @media print { body { padding: 0; } }
+        </style>
+      </head>
+      <body>
+        <div class="doc-header">
+          <div>
+            <h1>Fitxa de seguiment individual</h1>
+            <div class="subtitle"><strong>Alumne/a:</strong> ${student.name} &nbsp;|&nbsp; <strong>Grup:</strong> ${group.name} &nbsp;|&nbsp; <strong>Període:</strong> ${selectedTrimestre}</div>
+          </div>
+          <div style="font-size:11px; color:#64748b;">Data d'impressió: ${todayStr}</div>
+        </div>
+
+        <h3>📊 Resum de qualificacions ponderades</h3>
+        ${summaryHtml}
+
+        <h3>📝 Desglossament de proves i notes</h3>
+        ${gradesHtml}
+
+        <h3>📋 Control de tasques i lliuraments</h3>
+        ${tasksHtml}
+
+        <h3>✍️ Observacions pedagògiques</h3>
+        ${obsHtml}
+
+        <script>window.onload = function() { window.print(); };<\/script>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+  }
+  
   function getQualificacioOficial(val) {
     if (val === null || val === undefined || val === '') return { text: '-', class: '' };
     const num = parseFloat(val);
