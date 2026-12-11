@@ -1517,6 +1517,26 @@
   </div>
 </div>
 
+  <div id="printSheetModal" class="modal-overlay" style="display:none;">
+  <div class="modal-content" style="width: 420px; text-align: center;">
+    <h4 style="margin-top:0; margin-bottom:10px; color:var(--accent-green);">🖨️ Imprimir fitxa individual</h4>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">
+      Com vols generar el document PDF d'aquest alumne/a?
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="btn-green" onclick="executePrintStudentSheet(false)">
+        📄 Sense anotacions internes (per a famílies / reunions)
+      </button>
+      <button type="button" style="background-color:#4a5568;" onclick="executePrintStudentSheet(true)">
+        🔒 Amb anotacions internes incloses (ús docent)
+      </button>
+      <button type="button" class="btn-secondary" onclick="closePrintSheetModal()" style="margin-top:4px;">
+        Cancel·lar
+      </button>
+    </div>
+  </div>
+</div>
+  
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -2079,19 +2099,22 @@ function getDefaultTrimestre() {
     printWindow.document.close();
   }
 
-  function printStudentSheet() {
+ function printStudentSheet() {
     if (selectedGroupIndex === null || selectedStudentIndex === null) return;
+    document.getElementById('printSheetModal').style.display = 'flex';
+  }
+
+  function closePrintSheetModal() {
+    document.getElementById('printSheetModal').style.display = 'none';
+  }
+
+  function executePrintStudentSheet(includeInternal) {
+    closePrintSheetModal();
+    if (selectedGroupIndex === null || selectedStudentIndex === null) return;
+
     const group = db.groups[selectedGroupIndex];
     const student = group.students[selectedStudentIndex];
     const selectedTrimestre = document.getElementById('summaryTrimestreSelector').value;
-
-    // Preguntem si vol incloure les anotacions internes (només si en té)
-    const hasInternalObs = (student.observations || []).some(o => o.isInternal);
-    let includeInternal = false;
-    if (hasInternalObs) {
-      includeInternal = confirm("Vols incloure també les anotacions internes (🔒) a la fitxa impresa?\n\n- Acceptar: Incloure-ho tot\n- Cancel·lar: Només observacions públiques");
-    }
-
     const todayStr = new Date().toLocaleDateString('ca-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
     // 1. Taula de resum de mitjanes ponderades
